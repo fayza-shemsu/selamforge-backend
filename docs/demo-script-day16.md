@@ -5,14 +5,14 @@ Rule: capture feedback as backlog, never fix live.
 
 ## Before the call (T-60 min, joint smoke test with Selam)
 - [ ] Latest `main` deployed to staging, CI green
-- [ ] Staging warm: `curl -s https://selamforge-backend-staging.azurewebsites.net/health` (or `/docs`) loads fast; Always On enabled
+- [ ] Staging warm: `curl -s https://selamforge-api-fayza.azurewebsites.net/health` (or `/docs`) loads fast; Always On enabled
 - [ ] Vercel frontend deployed, logging in works (no CORS error in browser console)
 - [ ] Tokens ready in the terminal (see setup below)
 - [ ] Browser tabs open: `/docs`, frontend login, this script
 
 ## Setup (run once, off-camera)
 ```bash
-B=https://selamforge-backend-staging.azurewebsites.net/api/v1
+B=https://selamforge-api-fayza.azurewebsites.net/api/v1
 read -s -p "Seed password: " PW; echo
 login() { curl -s -X POST $B/auth/login -H "Content-Type: application/json" \
   -d "{\"email\":\"$1\",\"password\":\"$PW\"}" | python -c "import sys,json; print(json.load(sys.stdin)['access_token'])"; }
