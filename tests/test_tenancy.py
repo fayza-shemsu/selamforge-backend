@@ -139,6 +139,13 @@ def test_org_unit_parent_can_be_cleared_and_cycles_are_rejected(pair):
     assert cleared.status_code == 200, cleared.text
     assert cleared.json()["parent_unit_id"] is None
 
+    reattached = client.patch(
+        f"{API}/org-units/{child_id}",
+        json={"parent_unit_id": me.unit_id},
+        headers=me.headers,
+    )
+    assert reattached.status_code == 200, reattached.text
+
     self_parent = client.patch(
         f"{API}/org-units/{child_id}",
         json={"parent_unit_id": child_id},
