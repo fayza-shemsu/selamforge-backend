@@ -6,6 +6,7 @@ from app.api.v1.debug import router as debug_router
 from app.api.v1.org_units import router as org_units_router
 from app.api.v1.employees import router as employees_router
 from app.api.v1.attendance import router as attendance_router
+from app.api.v1.copilot import router as copilot_router
 from app.services.scheduler import start_scheduler
 
 app = FastAPI(title="SelamForge API")
@@ -24,6 +25,7 @@ app.include_router(debug_router, prefix="/api/v1")
 app.include_router(org_units_router, prefix="/api/v1")
 app.include_router(employees_router, prefix="/api/v1")
 app.include_router(attendance_router, prefix="/api/v1")
+app.include_router(copilot_router, prefix="/api/v1")
 
 
 @app.on_event("startup")
