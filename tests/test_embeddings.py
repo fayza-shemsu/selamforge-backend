@@ -2,6 +2,8 @@ import math
 
 import pytest
 
+
+from app.core.config import settings
 from app.services.embeddings import generate_embedding, _truncate_to_word_limit
 
 
@@ -23,7 +25,10 @@ def test_truncate_over_limit():
     assert len(result.split()) == 500
 
 
-@pytest.mark.skip(reason="requires a real Azure OpenAI key; run manually once configured")
+@pytest.mark.skipif(
+    not settings.azure_openai_api_key,
+    reason="needs a real Azure OpenAI key (not available in CI)",
+)
 def test_similar_sentences_score_higher_than_dissimilar():
     vec_a = generate_embedding("The cat sat on the mat.")
     vec_b = generate_embedding("A feline rested on the rug.")
