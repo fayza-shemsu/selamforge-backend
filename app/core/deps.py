@@ -3,7 +3,7 @@ from typing import Generator
 
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy import event
+from sqlalchemy import event, text
 from sqlalchemy.orm import Session, with_loader_criteria
 
 from app.core.context import org_id_ctx, user_id_ctx
@@ -21,6 +21,16 @@ class TenantContext:
     role: str
 
 
+def _principal_exists(org_id: str, user_id: str) -> bool:
+    """True only if this user exists AND belongs to this org (catches dangling tokens)."""
+    with SessionLocal() as s:
+        row = s.execute(
+            text("SELECT 1 FROM users WHERE id = CAST(:u AS uuid) AND org_id = CAST(:o AS uuid)"),
+            {"u": user_id, "o": org_id},
+        ).first()
+    return row is not None
+
+
 def get_tenant_context(token: str = Depends(oauth2_scheme)) -> TenantContext:
     try:
         payload = decode_token(token)
@@ -30,6 +40,9 @@ def get_tenant_context(token: str = Depends(oauth2_scheme)) -> TenantContext:
     org_id = payload["org_id"]
     user_id = payload["sub"]
     role = payload.get("role", "employee")
+
+    if not _principal_exists(org_id, user_id):
+        raise HTTPException(status_code=401, detail="invalid or expired token")
 
     org_id_ctx.set(org_id)
     user_id_ctx.set(user_id)
