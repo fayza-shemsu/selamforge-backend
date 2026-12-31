@@ -20,3 +20,4 @@ class Event(Base, TenantScopedModel):
     max_attempts = Column(Integer, nullable=False, default=5)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    next_attempt_at = Column(DateTime, nullable=True)

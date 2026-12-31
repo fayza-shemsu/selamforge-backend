@@ -1,5 +1,17 @@
+import uuid
+
 from jose import jwt, JWTError
 from app.core.config import settings
+
+
+def _is_uuid(value) -> bool:
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        uuid.UUID(value)
+    except ValueError:
+        return False
+    return True
 
 
 def decode_token(token: str) -> dict:
@@ -10,6 +22,9 @@ def decode_token(token: str) -> dict:
 
     if "org_id" not in payload or "sub" not in payload:
         raise ValueError("token missing org_id or sub claim")
+
+    if not _is_uuid(payload["org_id"]) or not _is_uuid(payload["sub"]):
+        raise ValueError("token org_id or sub claim is not a valid id")
 
     return payload
 
