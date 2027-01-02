@@ -46,6 +46,13 @@ def create_org_unit(
         name=payload.name,
         unit_type=payload.unit_type,
         parent_unit_id=payload.parent_unit_id,
+        latitude=payload.latitude,
+        longitude=payload.longitude,
+        **(
+            {"allowed_radius_meters": payload.allowed_radius_meters}
+            if payload.allowed_radius_meters is not None
+            else {}
+        ),
     )
     db.add(org_unit)
     db.commit()
@@ -110,6 +117,16 @@ def update_org_unit(
     if "parent_unit_id" in payload.model_fields_set:
         _validate_parent(db, payload.parent_unit_id, unit_id=org_unit_id)
         org_unit.parent_unit_id = payload.parent_unit_id
+    if "latitude" in payload.model_fields_set:
+        org_unit.latitude = payload.latitude
+    if "longitude" in payload.model_fields_set:
+        org_unit.longitude = payload.longitude
+    if payload.allowed_radius_meters is not None:
+        org_unit.allowed_radius_meters = payload.allowed_radius_meters
+    if (org_unit.latitude is None) != (org_unit.longitude is None):
+        raise HTTPException(
+            status_code=422, detail="latitude and longitude must be set together"
+        )
 
     db.commit()
     db.refresh(org_unit)
