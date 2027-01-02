@@ -16,7 +16,7 @@ Phase 1 backend is built, tested and running on staging.
 |---|---|
 | Auth + multi-tenancy | JWT with `org_id`, `sub`, `role`. Every tenant table filtered by org. RBAC via `require_role`. |
 | Org units + employees | CRUD, cycle protection, cannot delete a unit that still has employees (409). |
-| CSV import | All-or-nothing with row-level errors (tested: 0 created when any row is bad). |
+| CSV import | Valid rows are saved; invalid rows are reported with row, field and message (mixed-CSV test: 2 created, 4 errors). |
 | Leave | Balance per employee, nightly proportional accrual job (APScheduler). |
 | Attendance | Clock-in/out, double clock-in rejected (409), geofence with haversine (422 beyond the allowed radius, default 150 m). |
 | Event outbox | `emit_event` + worker. `employee.created` creates a leave balance. Exponential backoff (2s, 4s, 8s ... max 5 min), savepoint per handler. |
